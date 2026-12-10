@@ -1,0 +1,12 @@
+# Maven build output
+Source/target/
+
+# Java build artifacts
+*.class
+
+# Eclipse workspace metadata
+.metadata/
+
+# Local IDE and OS files
+.DS_Store
+Thumbs.db
