@@ -45,6 +45,8 @@
     <div class="tab-pane fade ${activeTab == 'edition' ? 'show active' : ''}" id="videoEditionTab">
         <form action="${pageContext.request.contextPath}/admin/videos" method="post">
             <input type="hidden" name="editMode" value="${editMode}">
+            <input type="hidden" name="page" value="${currentPage}">
+            <input type="hidden" name="keyword" value="${fn:escapeXml(keyword)}">
             <div class="row g-4">
                 <div class="col-md-5">
                     <div class="border rounded-3 p-2 bg-light text-center">
@@ -208,8 +210,14 @@
                                         </span>
                                     </td>
                                     <td class="text-center">
+                                        <c:url var="vEditUrl" value="/admin/videos">
+                                            <c:param name="action" value="edit"/>
+                                            <c:param name="id" value="${v.id}"/>
+                                            <c:param name="page" value="${currentPage}"/>
+                                            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                                        </c:url>
                                         <div class="d-inline-flex gap-1">
-                                            <a href="${pageContext.request.contextPath}/admin/videos?action=edit&amp;id=${fn:escapeXml(v.id)}&amp;page=${currentPage}"
+                                            <a href="${vEditUrl}"
                                                class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
                                             <c:if test="${v.active}">
                                                 <a href="${pageContext.request.contextPath}/detail?id=${fn:escapeXml(v.id)}"

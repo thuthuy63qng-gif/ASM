@@ -44,6 +44,8 @@
     <div class="tab-pane fade ${activeTab == 'edition' ? 'show active' : ''}" id="userEditionTab">
         <form action="${pageContext.request.contextPath}/admin/users" method="post">
             <input type="hidden" name="editMode" value="${editMode}">
+            <input type="hidden" name="page" value="${currentPage}">
+            <input type="hidden" name="keyword" value="${fn:escapeXml(keyword)}">
             <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label fw-semibold small text-secondary">Username</label>
@@ -166,7 +168,13 @@
                                         </span>
                                     </td>
                                     <td class="text-center">
-                                        <a href="${pageContext.request.contextPath}/admin/users?action=edit&amp;id=${fn:escapeXml(u.id)}&amp;page=${currentPage}"
+                                        <c:url var="uEditUrl" value="/admin/users">
+                                            <c:param name="action" value="edit"/>
+                                            <c:param name="id" value="${u.id}"/>
+                                            <c:param name="page" value="${currentPage}"/>
+                                            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                                        </c:url>
+                                        <a href="${uEditUrl}"
                                            class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
                                     </td>
                                 </tr>

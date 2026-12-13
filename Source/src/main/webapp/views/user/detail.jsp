@@ -15,7 +15,8 @@
             <div class="ratio ratio-16x9 oe-player-stage">
                 <iframe class="oe-yt-iframe"
                         src="https://www.youtube.com/embed/${fn:escapeXml(video.id)}?rel=0"
-                        title="${fn:escapeXml(video.title)}"></iframe>
+                        title="${fn:escapeXml(video.title)}"
+                        referrerpolicy="strict-origin-when-cross-origin"></iframe>
             </div>
             <div class="p-4">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 pb-3 border-bottom">
