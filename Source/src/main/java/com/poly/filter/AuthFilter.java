@@ -13,8 +13,6 @@ import java.io.IOException;
  */
 @WebFilter(urlPatterns = {
     "/favorites",
-    "/like",
-    "/unlike",
     "/share",
     "/change-password",
     "/edit-profile",

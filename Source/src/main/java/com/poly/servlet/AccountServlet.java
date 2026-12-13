@@ -33,11 +33,18 @@ public class AccountServlet extends HttpServlet {
         String path = req.getServletPath();
         switch (path) {
             case "/login" -> {
-                String savedUser = XCookie.get(req, COOKIE_USER);
-                String savedPass = XCookie.get(req, COOKIE_PASS);
-                req.setAttribute("username", savedUser != null ? savedUser : "");
-                req.setAttribute("password", savedPass != null ? savedPass : "");
-                req.setAttribute("remember", savedUser != null);
+                String paramUser = req.getParameter("username");
+                if (!XValidate.isBlank(paramUser)) {
+                    req.setAttribute("username", paramUser.trim());
+                    req.setAttribute("password", "");
+                    req.setAttribute("remember", false);
+                } else {
+                    String savedUser = XCookie.get(req, COOKIE_USER);
+                    String savedPass = XCookie.get(req, COOKIE_PASS);
+                    req.setAttribute("username", savedUser != null ? savedUser : "");
+                    req.setAttribute("password", savedPass != null ? savedPass : "");
+                    req.setAttribute("remember", savedUser != null);
+                }
                 if ("required".equals(req.getParameter("message"))) {
                     req.setAttribute("warning", "Vui lòng đăng nhập để sử dụng chức năng này!");
                 }
@@ -113,7 +120,7 @@ public class AccountServlet extends HttpServlet {
             return;
         }
 
-        resp.sendRedirect(req.getContextPath() + (user.isAdmin() ? "/admin/videos" : "/home"));
+        resp.sendRedirect(req.getContextPath() + "/home");
     }
 
     private void handleRegister(HttpServletRequest req, HttpServletResponse resp)
@@ -172,6 +179,7 @@ public class AccountServlet extends HttpServlet {
         XMail.send(newUser.getEmail(), subject, body);
 
         req.setAttribute("message", "Đăng ký thành công! Email chào mừng đã được gửi tới " + newUser.getEmail() + ".");
+        req.setAttribute("registeredUsername", newUser.getId());
         req.setAttribute("id", "");
         req.setAttribute("fullname", "");
         req.setAttribute("email", "");

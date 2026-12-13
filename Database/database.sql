@@ -19,8 +19,6 @@ GO
 -- ----------------------------------------------------------------------------
 -- 1. DỌN DẸP ĐỐI TƯỢNG CŨ NẾU TỒN TẠI (ĐỂ CHẠY LẠI AN TOÀN)
 -- ----------------------------------------------------------------------------
-IF OBJECT_ID(N'dbo.sp_GetFavoriteStats', N'P') IS NOT NULL DROP PROCEDURE dbo.sp_GetFavoriteStats;
-IF OBJECT_ID(N'dbo.vw_FavoriteSummary', N'V') IS NOT NULL DROP VIEW dbo.vw_FavoriteSummary;
 IF OBJECT_ID(N'dbo.Share', N'U') IS NOT NULL DROP TABLE dbo.Share;
 IF OBJECT_ID(N'dbo.Favorite', N'U') IS NOT NULL DROP TABLE dbo.Favorite;
 IF OBJECT_ID(N'dbo.Video', N'U') IS NOT NULL DROP TABLE dbo.Video;
@@ -105,32 +103,7 @@ CREATE NONCLUSTERED INDEX IX_Share_VideoId
 GO
 
 -- ----------------------------------------------------------------------------
--- 4. VIEW & STORED PROCEDURE HỖ TRỢ BÁO CÁO THỐNG KÊ
--- ----------------------------------------------------------------------------
-CREATE VIEW vw_FavoriteSummary AS
-SELECT
-    v.Id          AS VideoId,
-    v.Title       AS VideoTitle,
-    COUNT(f.Id)   AS FavoriteCount,
-    MAX(f.LikeDate) AS LatestDate,
-    MIN(f.LikeDate) AS OldestDate
-FROM Video v
-INNER JOIN Favorite f ON v.Id = f.VideoId
-GROUP BY v.Id, v.Title;
-GO
-
-CREATE PROCEDURE sp_GetFavoriteStats
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SELECT VideoId, VideoTitle, FavoriteCount, LatestDate, OldestDate
-    FROM vw_FavoriteSummary
-    ORDER BY FavoriteCount DESC, VideoTitle ASC;
-END;
-GO
-
--- ----------------------------------------------------------------------------
--- 5. DỮ LIỆU MẪU HOÀN TOÀN MỚI (14 USERS, 15 VIDEOS, FAVORITES, SHARES)
+-- 4. DỮ LIỆU MẪU (14 USERS, 15 VIDEOS, FAVORITES, SHARES)
 -- ----------------------------------------------------------------------------
 INSERT INTO [User] (Id, Password, Email, Fullname, Admin) VALUES
 (N'quantri',   N'123456', N'quantri@oecomedy.vn',  N'Lê Minh Quân',      1),
@@ -232,8 +205,4 @@ INSERT INTO Share (UserId, VideoId, Emails, ShareDate) VALUES
 (N'tuananh',   N'M7lc1UVf-VE', N'truyen.thong@oecomedy.vn',            '2026-11-03'),
 (N'vynguyen',  N'ScMzIvxBSi4', N'hoangnam@gmail.com; anhthu@gmail.com','2026-11-15'),
 (N'namphong',  N'tgbNymZ7vqY', N'ban.to.chuc@event.vn',                '2026-11-24');
-GO
-
--- Kiểm tra nhanh dữ liệu vừa khởi tạo
-EXEC sp_GetFavoriteStats;
 GO

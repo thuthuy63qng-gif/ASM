@@ -1,5 +1,6 @@
 package com.poly.servlet.admin;
 
+import com.poly.dao.FavoriteDAO;
 import com.poly.dao.UserDAO;
 import com.poly.entity.User;
 import com.poly.util.XValidate;
@@ -10,9 +11,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Trang quản lý Người sử dụng dành cho Admin (Xem, Cập nhật, Xóa + phân trang 10 user/trang).
+ * Trang quản lý Người sử dụng dành cho Admin (Xem, Tìm kiếm, Cập nhật, Xóa + phân trang 10 user/trang).
  */
 @WebServlet("/admin/users")
 public class AdminUserServlet extends HttpServlet {
@@ -20,6 +22,7 @@ public class AdminUserServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final int PAGE_SIZE = 10;
     private final UserDAO userDAO = new UserDAO();
+    private final FavoriteDAO favoriteDAO = new FavoriteDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -38,7 +41,7 @@ public class AdminUserServlet extends HttpServlet {
                 editMode = true;
                 activeTab = "edition";
             }
-        } else if (req.getParameter("page") != null) {
+        } else if (req.getParameter("page") != null || req.getParameter("keyword") != null) {
             activeTab = "list";
         }
 
@@ -111,7 +114,8 @@ public class AdminUserServlet extends HttpServlet {
     private void loadListAndForward(HttpServletRequest req, HttpServletResponse resp,
                                     User formUser, boolean editMode, String activeTab)
             throws ServletException, IOException {
-        long totalUsers = userDAO.countAll();
+        String keyword = req.getParameter("keyword");
+        long totalUsers = userDAO.countAll(keyword);
         int totalPages = Math.max(1, (int) Math.ceil((double) totalUsers / PAGE_SIZE));
 
         int page = 1;
@@ -122,12 +126,16 @@ public class AdminUserServlet extends HttpServlet {
         }
         page = Math.max(1, Math.min(page, totalPages));
 
-        List<User> users = userDAO.findByPage(page, PAGE_SIZE);
+        List<User> users = userDAO.findByPage(page, PAGE_SIZE, keyword);
+        Map<String, Long> userFavoriteCounts = favoriteDAO.countFavoritesByUserMap();
 
+        req.setAttribute("activeMenu", "users");
         req.setAttribute("formUser", formUser);
         req.setAttribute("editMode", editMode);
         req.setAttribute("activeTab", activeTab);
         req.setAttribute("users", users);
+        req.setAttribute("userFavoriteCounts", userFavoriteCounts);
+        req.setAttribute("keyword", keyword != null ? keyword.trim() : "");
         req.setAttribute("currentPage", page);
         req.setAttribute("totalPages", totalPages);
         req.setAttribute("totalUsers", totalUsers);

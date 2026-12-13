@@ -26,6 +26,7 @@ public class FavoritesServlet extends HttpServlet {
         User currentUser = (User) req.getSession().getAttribute("user");
         List<Favorite> favorites = favoriteDAO.findByUserId(currentUser.getId());
 
+        req.setAttribute("activeNav", "favorites");
         req.setAttribute("favorites", favorites);
         req.setAttribute("pageTitle", "Video yêu thích - Online Entertainment");
         req.setAttribute("pageView", "/views/user/favorites.jsp");

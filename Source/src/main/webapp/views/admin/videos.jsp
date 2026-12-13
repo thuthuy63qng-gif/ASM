@@ -8,7 +8,7 @@
         <h4 class="fw-bold mb-1">Quản lý Tiểu phẩm</h4>
         <p class="text-muted small mb-0">Thêm mới, chỉnh sửa thông tin và quản lý trạng thái hiển thị video.</p>
     </div>
-    <span class="badge bg-white text-dark border px-3 py-2 fw-semibold">
+    <span class="badge bg-white text-dark border px-3 py-2 fw-semibold tabular-nums">
         Tổng: ${totalVideos} videos
     </span>
 </div>
@@ -30,13 +30,13 @@
     <li class="nav-item">
         <button class="nav-link text-uppercase ${activeTab == 'edition' ? 'active' : ''}"
                 data-bs-toggle="tab" data-bs-target="#videoEditionTab" type="button">
-            VIDEO EDITION
+            <i class="bi bi-pencil-square me-1"></i>VIDEO EDITION
         </button>
     </li>
     <li class="nav-item">
         <button class="nav-link text-uppercase ${activeTab == 'list' ? 'active' : ''}"
                 data-bs-toggle="tab" data-bs-target="#videoListTab" type="button">
-            VIDEO LIST
+            <i class="bi bi-collection-play me-1"></i>VIDEO LIST
         </button>
     </li>
 </ul>
@@ -150,8 +150,8 @@
 
     <div class="tab-pane fade ${activeTab == 'list' ? 'show active' : ''}" id="videoListTab">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light small text-uppercase text-secondary">
+            <table class="table oe-table align-middle mb-0">
+                <thead>
                     <tr>
                         <th>Poster</th>
                         <th>YouTube Id</th>
@@ -164,14 +164,14 @@
                 <tbody>
                     <c:forEach var="v" items="${videos}">
                         <tr>
-                            <td style="width: 80px;">
+                            <td style="width: 84px;">
                                 <img src="${fn:escapeXml(v.resolvedPoster)}"
                                      onerror="this.src='https://img.youtube.com/vi/${fn:escapeXml(v.id)}/hqdefault.jpg'"
-                                     style="width: 68px; height: 40px; object-fit: cover; border-radius: 6px;" alt="Poster">
+                                     style="width: 72px; height: 42px; object-fit: cover; border-radius: 7px;" alt="Poster">
                             </td>
                             <td><code class="text-dark fw-semibold"><c:out value="${v.id}"/></code></td>
-                            <td class="fw-medium"><c:out value="${v.title}"/></td>
-                            <td class="text-center text-muted small"><fmt:formatNumber value="${v.views}" pattern="#,###"/></td>
+                            <td class="fw-semibold text-dark"><c:out value="${v.title}"/></td>
+                            <td class="text-center text-muted small tabular-nums"><fmt:formatNumber value="${v.views}" pattern="#,###"/></td>
                             <td class="text-center">
                                 <span class="badge rounded-pill ${v.active ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'}">
                                     ${v.active ? 'Active' : 'Inactive'}
@@ -188,7 +188,7 @@
         </div>
 
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-3 pt-3 border-top gap-2">
-            <span class="text-muted small">${totalVideos} videos • Trang ${currentPage} / ${totalPages}</span>
+            <span class="text-muted small tabular-nums">${totalVideos} videos • Trang ${currentPage} / ${totalPages}</span>
             <div class="oe-pager d-flex gap-2">
                 <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}"
                    href="${pageContext.request.contextPath}/admin/videos?tab=list&amp;page=1">|&lt;</a>

@@ -54,6 +54,7 @@ public class HomeServlet extends HttpServlet {
             req.setAttribute("error", "Bạn không có quyền truy cập khu vực quản trị!");
         }
 
+        req.setAttribute("activeNav", "home");
         req.setAttribute("videos", videos);
         req.setAttribute("likedIds", likedIds);
         req.setAttribute("currentPage", page);

@@ -162,6 +162,7 @@ public class AdminVideoServlet extends HttpServlet {
 
         List<Video> videos = videoDAO.findByPage(page, PAGE_SIZE);
 
+        req.setAttribute("activeMenu", "videos");
         req.setAttribute("formVideo", formVideo);
         req.setAttribute("editMode", editMode);
         req.setAttribute("activeTab", activeTab);

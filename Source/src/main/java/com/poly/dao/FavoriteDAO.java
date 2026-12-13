@@ -9,8 +9,10 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -99,32 +101,6 @@ public class FavoriteDAO extends AbstractDAO<Favorite, Long> {
         }
     }
 
-    public void like(String userId, String videoId) {
-        if (findByUserAndVideo(userId, videoId) == null) {
-            toggleLike(userId, videoId);
-        }
-    }
-
-    public void unlike(String userId, String videoId) {
-        EntityManager em = XJpa.getEntityManager();
-        EntityTransaction tx = em.getTransaction();
-        try {
-            tx.begin();
-            em.createQuery("DELETE FROM Favorite f WHERE f.user.id = :uid AND f.video.id = :vid")
-                    .setParameter("uid", userId)
-                    .setParameter("vid", videoId)
-                    .executeUpdate();
-            tx.commit();
-        } catch (RuntimeException e) {
-            if (tx.isActive()) {
-                tx.rollback();
-            }
-            throw e;
-        } finally {
-            em.close();
-        }
-    }
-
     public List<FavoriteReport> getFavoriteReport() {
         EntityManager em = XJpa.getEntityManager();
         try {
@@ -139,7 +115,7 @@ public class FavoriteDAO extends AbstractDAO<Favorite, Long> {
     public List<Video> findVideosWithFavorites() {
         EntityManager em = XJpa.getEntityManager();
         try {
-            String jpql = "SELECT DISTINCT f.video FROM Favorite f ORDER BY f.video.title ASC";
+            String jpql = "SELECT v FROM Video v WHERE EXISTS (SELECT 1 FROM Favorite f WHERE f.video.id = v.id) ORDER BY v.title ASC";
             return em.createQuery(jpql, Video.class).getResultList();
         } finally {
             em.close();
@@ -149,10 +125,45 @@ public class FavoriteDAO extends AbstractDAO<Favorite, Long> {
     public List<Favorite> findFavoritesByVideoId(String videoId) {
         EntityManager em = XJpa.getEntityManager();
         try {
-            String jpql = "SELECT f FROM Favorite f JOIN FETCH f.user WHERE f.video.id = :vid ORDER BY f.likeDate DESC";
+            String jpql = "SELECT f FROM Favorite f JOIN FETCH f.user JOIN FETCH f.video WHERE f.video.id = :vid ORDER BY f.likeDate DESC, f.id DESC";
             return em.createQuery(jpql, Favorite.class)
                     .setParameter("vid", videoId)
                     .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public List<Favorite> findAllFavorites() {
+        EntityManager em = XJpa.getEntityManager();
+        try {
+            String jpql = "SELECT f FROM Favorite f JOIN FETCH f.user JOIN FETCH f.video ORDER BY f.likeDate DESC, f.id DESC";
+            return em.createQuery(jpql, Favorite.class).getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    public long countAll() {
+        EntityManager em = XJpa.getEntityManager();
+        try {
+            return em.createQuery("SELECT COUNT(f) FROM Favorite f", Long.class).getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public Map<String, Long> countFavoritesByUserMap() {
+        EntityManager em = XJpa.getEntityManager();
+        try {
+            List<Object[]> rows = em.createQuery(
+                    "SELECT f.user.id, COUNT(f) FROM Favorite f GROUP BY f.user.id", Object[].class)
+                    .getResultList();
+            Map<String, Long> result = new HashMap<>();
+            for (Object[] row : rows) {
+                result.put((String) row[0], (Long) row[1]);
+            }
+            return result;
         } finally {
             em.close();
         }

@@ -10,13 +10,11 @@
         <class>com.poly.entity.Favorite</class>
         <class>com.poly.entity.Share</class>
         <properties>
-            <!-- Cấu hình SQL Server 2022 (Chỉnh user/password phù hợp máy bạn nếu cần) -->
+            <!-- Cấu hình SQL Server 2022 -->
             <property name="jakarta.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:sqlserver://localhost:1433;databaseName=PolyOE;encrypt=true;trustServerCertificate=true;"/>
-            <property name="jakarta.persistence.jdbc.user" value="huy"/>
-            <property name="jakarta.persistence.jdbc.password" value="123456"/>
+            <property name="jakarta.persistence.jdbc.user" value="sa"/>
 
-            <property name="hibernate.dialect" value="org.hibernate.dialect.SQLServerDialect"/>
             <property name="hibernate.show_sql" value="true"/>
             <property name="hibernate.format_sql" value="true"/>
         </properties>

@@ -29,10 +29,20 @@ public class UserDAO extends AbstractDAO<User, String> {
     }
 
     public List<User> findByPage(int page, int pageSize) {
+        return findByPage(page, pageSize, null);
+    }
+
+    public List<User> findByPage(int page, int pageSize, String keyword) {
         EntityManager em = XJpa.getEntityManager();
         try {
-            String jpql = "SELECT u FROM User u ORDER BY u.admin DESC, u.id ASC";
+            boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+            String jpql = hasKeyword
+                    ? "SELECT u FROM User u WHERE LOWER(u.id) LIKE LOWER(:kw) OR LOWER(u.fullname) LIKE LOWER(:kw) OR LOWER(u.email) LIKE LOWER(:kw) ORDER BY u.admin DESC, u.id ASC"
+                    : "SELECT u FROM User u ORDER BY u.admin DESC, u.id ASC";
             TypedQuery<User> query = em.createQuery(jpql, User.class);
+            if (hasKeyword) {
+                query.setParameter("kw", "%" + keyword.trim() + "%");
+            }
             query.setFirstResult((page - 1) * pageSize);
             query.setMaxResults(pageSize);
             return query.getResultList();
@@ -42,9 +52,21 @@ public class UserDAO extends AbstractDAO<User, String> {
     }
 
     public long countAll() {
+        return countAll(null);
+    }
+
+    public long countAll(String keyword) {
         EntityManager em = XJpa.getEntityManager();
         try {
-            return em.createQuery("SELECT COUNT(u) FROM User u", Long.class).getSingleResult();
+            boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+            String jpql = hasKeyword
+                    ? "SELECT COUNT(u) FROM User u WHERE LOWER(u.id) LIKE LOWER(:kw) OR LOWER(u.fullname) LIKE LOWER(:kw) OR LOWER(u.email) LIKE LOWER(:kw)"
+                    : "SELECT COUNT(u) FROM User u";
+            TypedQuery<Long> query = em.createQuery(jpql, Long.class);
+            if (hasKeyword) {
+                query.setParameter("kw", "%" + keyword.trim() + "%");
+            }
+            return query.getSingleResult();
         } finally {
             em.close();
         }

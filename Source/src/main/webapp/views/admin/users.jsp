@@ -5,10 +5,10 @@
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
     <div>
         <h4 class="fw-bold mb-1">Quản lý Người sử dụng</h4>
-        <p class="text-muted small mb-0">Xem danh sách tài khoản, cập nhật thông tin hoặc điều chỉnh quyền hạn.</p>
+        <p class="text-muted small mb-0">Tìm kiếm tài khoản, theo dõi lượt yêu thích, cập nhật thông tin hoặc phân quyền.</p>
     </div>
-    <span class="badge bg-white text-dark border px-3 py-2 fw-semibold">
-        Tổng: ${totalUsers} users
+    <span class="badge bg-white text-dark border px-3 py-2 fw-semibold tabular-nums">
+        Tổng: ${totalUsers} tài khoản
     </span>
 </div>
 
@@ -29,13 +29,13 @@
     <li class="nav-item">
         <button class="nav-link text-uppercase ${activeTab == 'edition' ? 'active' : ''}"
                 data-bs-toggle="tab" data-bs-target="#userEditionTab" type="button">
-            USER EDITION
+            <i class="bi bi-pencil-square me-1"></i>USER EDITION
         </button>
     </li>
     <li class="nav-item">
         <button class="nav-link text-uppercase ${activeTab == 'list' ? 'active' : ''}"
                 data-bs-toggle="tab" data-bs-target="#userListTab" type="button">
-            USER LIST
+            <i class="bi bi-people me-1"></i>USER LIST
         </button>
     </li>
 </ul>
@@ -110,56 +110,101 @@
     </div>
 
     <div class="tab-pane fade ${activeTab == 'list' ? 'show active' : ''}" id="userListTab">
+        <form action="${pageContext.request.contextPath}/admin/users" method="get" class="row g-2 align-items-center mb-3">
+            <input type="hidden" name="tab" value="list">
+            <div class="col-sm-7 col-md-5">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="keyword" class="form-control" value="${fn:escapeXml(keyword)}"
+                           placeholder="Tìm theo username, họ tên hoặc email...">
+                    <button class="btn btn-dark" type="submit"><i class="bi bi-search me-1"></i>Tìm</button>
+                </div>
+            </div>
+            <c:if test="${not empty keyword}">
+                <div class="col-auto">
+                    <a href="${pageContext.request.contextPath}/admin/users?tab=list" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </c:if>
+        </form>
+
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light small text-uppercase text-secondary">
+            <table class="table oe-table align-middle mb-0">
+                <thead>
                     <tr>
-                        <th>User</th>
-                        <th>Password</th>
-                        <th>Fullname</th>
+                        <th>Tài khoản</th>
+                        <th>Họ và tên</th>
                         <th>Email</th>
-                        <th class="text-center">Role</th>
-                        <th class="text-center">Action</th>
+                        <th class="text-center">Video đã thích</th>
+                        <th class="text-center">Vai trò</th>
+                        <th class="text-center">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <c:forEach var="u" items="${users}">
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="oe-avatar-badge text-uppercase">${fn:substring(u.id, 0, 1)}</span>
-                                    <code class="text-dark fw-semibold"><c:out value="${u.id}"/></code>
-                                </div>
-                            </td>
-                            <td class="text-muted small"><c:out value="${u.password}"/></td>
-                            <td class="fw-medium"><c:out value="${u.fullname}"/></td>
-                            <td class="text-muted small"><c:out value="${u.email}"/></td>
-                            <td class="text-center">
-                                <span class="badge rounded-pill ${u.admin ? 'bg-danger-subtle text-danger-emphasis' : 'bg-light text-dark border'}">
-                                    ${u.admin ? 'Admin' : 'User'}
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                <a href="${pageContext.request.contextPath}/admin/users?action=edit&amp;id=${fn:escapeXml(u.id)}&amp;page=${currentPage}"
-                                   class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
-                            </td>
-                        </tr>
-                    </c:forEach>
+                    <c:choose>
+                        <c:when test="${empty users}">
+                            <tr><td colspan="6" class="text-center text-muted py-4">Không tìm thấy tài khoản nào.</td></tr>
+                        </c:when>
+                        <c:otherwise>
+                            <c:forEach var="u" items="${users}">
+                                <c:set var="favCount" value="${userFavoriteCounts[u.id] != null ? userFavoriteCounts[u.id] : 0}"/>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="oe-avatar-badge text-uppercase">${fn:substring(u.id, 0, 1)}</span>
+                                            <code class="text-dark fw-semibold"><c:out value="${u.id}"/></code>
+                                        </div>
+                                    </td>
+                                    <td class="fw-semibold text-dark"><c:out value="${u.fullname}"/></td>
+                                    <td class="text-muted small"><c:out value="${u.email}"/></td>
+                                    <td class="text-center">
+                                        <span class="badge ${favCount > 0 ? 'bg-danger-subtle text-danger-emphasis' : 'bg-light text-muted border'} rounded-pill px-3 py-1 tabular-nums">
+                                            <i class="bi bi-heart-fill me-1"></i>${favCount}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill ${u.admin ? 'bg-dark text-white' : 'bg-light text-dark border'}">
+                                            ${u.admin ? 'Admin' : 'User'}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="${pageContext.request.contextPath}/admin/users?action=edit&amp;id=${fn:escapeXml(u.id)}&amp;page=${currentPage}"
+                                           class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </c:otherwise>
+                    </c:choose>
                 </tbody>
             </table>
         </div>
 
+        <c:url var="uFirstUrl" value="/admin/users">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="1"/>
+        </c:url>
+        <c:url var="uPrevUrl" value="/admin/users">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="${currentPage - 1}"/>
+        </c:url>
+        <c:url var="uNextUrl" value="/admin/users">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="${currentPage + 1}"/>
+        </c:url>
+        <c:url var="uLastUrl" value="/admin/users">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="${totalPages}"/>
+        </c:url>
+
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-3 pt-3 border-top gap-2">
-            <span class="text-muted small">${totalUsers} users • Trang ${currentPage} / ${totalPages}</span>
+            <span class="text-muted small tabular-nums">${totalUsers} users • Trang ${currentPage} / ${totalPages}</span>
             <div class="oe-pager d-flex gap-2">
-                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/users?tab=list&amp;page=1">|&lt;</a>
-                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/users?tab=list&amp;page=${currentPage - 1}">&lt;&lt;</a>
-                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/users?tab=list&amp;page=${currentPage + 1}">&gt;&gt;</a>
-                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/users?tab=list&amp;page=${totalPages}">&gt;|</a>
+                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${uFirstUrl}">|&lt;</a>
+                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${uPrevUrl}">&lt;&lt;</a>
+                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${uNextUrl}">&gt;&gt;</a>
+                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${uLastUrl}">&gt;|</a>
             </div>
         </div>
     </div>

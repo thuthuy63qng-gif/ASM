@@ -1,5 +1,7 @@
 /**
- * Xử lý Like / Unlike bằng Ajax (Fetch API) gọi tới /api/like
+ * JavaScript tiện ích cho Online Entertainment:
+ * - Like / Unlike qua Fetch API (/api/like)
+ * - Toast thông báo, ẩn/hiện mật khẩu, sao chép liên kết, xem trước poster
  * Viết tương thích ES5 để Eclipse JSDT không báo lỗi cú pháp.
  */
 function toggleLike(videoId, btnElement, removeCardOnUnlike) {
@@ -8,6 +10,10 @@ function toggleLike(videoId, btnElement, removeCardOnUnlike) {
     }
     var contextPath = document.body.getAttribute('data-context-path') || '';
     var url = contextPath + '/api/like?id=' + encodeURIComponent(videoId);
+
+    if (btnElement) {
+        btnElement.disabled = true;
+    }
 
     fetch(url, {
         method: 'POST',
@@ -20,6 +26,9 @@ function toggleLike(videoId, btnElement, removeCardOnUnlike) {
         });
     }).then(function (result) {
         var data = result.data;
+        if (btnElement) {
+            btnElement.disabled = false;
+        }
         if (result.status === 401 && data.loginUrl) {
             window.location.href = data.loginUrl + '?message=required';
             return;
@@ -31,11 +40,18 @@ function toggleLike(videoId, btnElement, removeCardOnUnlike) {
         if (removeCardOnUnlike && !data.liked) {
             var cardCol = btnElement.closest('.favorite-card-col');
             if (cardCol) {
-                cardCol.parentNode.removeChild(cardCol);
-            }
-            var grid = document.getElementById('favorites-grid');
-            if (grid && grid.children.length === 0) {
-                window.location.reload();
+                cardCol.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+                cardCol.style.opacity = '0';
+                cardCol.style.transform = 'scale(0.96)';
+                setTimeout(function () {
+                    if (cardCol.parentNode) {
+                        cardCol.parentNode.removeChild(cardCol);
+                    }
+                    var grid = document.getElementById('favorites-grid');
+                    if (grid && grid.children.length === 0) {
+                        window.location.reload();
+                    }
+                }, 200);
             }
             showToast(data.message, 'secondary');
             return;
@@ -51,6 +67,9 @@ function toggleLike(videoId, btnElement, removeCardOnUnlike) {
         }
         showToast(data.message, 'dark');
     }).catch(function (err) {
+        if (btnElement) {
+            btnElement.disabled = false;
+        }
         if (window.console && console.error) {
             console.error(err);
         }
@@ -68,11 +87,11 @@ function showToast(message, type) {
     }
 
     var toastEl = document.createElement('div');
-    toastEl.className = 'toast align-items-center text-bg-' + type + ' border-0 show mb-2 shadow';
+    toastEl.className = 'toast align-items-center text-bg-' + type + ' border-0 show mb-2 shadow-lg rounded-3';
     toastEl.setAttribute('role', 'alert');
     toastEl.innerHTML =
         '<div class="d-flex">' +
-            '<div class="toast-body"></div>' +
+            '<div class="toast-body fw-medium"></div>' +
             '<button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="this.closest(\'.toast\').remove()"></button>' +
         '</div>';
     toastEl.querySelector('.toast-body').textContent = message;
@@ -83,6 +102,51 @@ function showToast(message, type) {
             toastEl.parentNode.removeChild(toastEl);
         }
     }, 2800);
+}
+
+function togglePasswordInput(btnElement) {
+    var group = btnElement.closest('.input-group');
+    if (!group) {
+        return;
+    }
+    var input = group.querySelector('input');
+    var icon = btnElement.querySelector('i');
+    if (!input) {
+        return;
+    }
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) {
+            icon.className = 'bi bi-eye-slash';
+        }
+    } else {
+        input.type = 'password';
+        if (icon) {
+            icon.className = 'bi bi-eye';
+        }
+    }
+}
+
+function fillSampleAccount(username, password) {
+    var userInput = document.getElementById('loginUsername');
+    var passInput = document.getElementById('loginPassword');
+    if (userInput) {
+        userInput.value = username;
+    }
+    if (passInput) {
+        passInput.value = password;
+    }
+    showToast('Đã điền tài khoản mẫu: ' + username, 'dark');
+}
+
+function copyCurrentLink() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(window.location.href).then(function () {
+            showToast('Đã sao chép liên kết video!', 'dark');
+        });
+    } else {
+        showToast('Trình duyệt không hỗ trợ sao chép nhanh.', 'secondary');
+    }
 }
 
 /**
