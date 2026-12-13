@@ -29,6 +29,16 @@
                        class="btn btn-oe-primary">
                         <i class="bi bi-play-fill me-1"></i>Xem ngay
                     </a>
+                    <c:set var="spotlightLiked" value="${likedIds.contains(spotlight.id)}"/>
+                    <button type="button"
+                            data-video-id="${fn:escapeXml(spotlight.id)}"
+                            onclick="toggleLike(this.getAttribute('data-video-id'), this)"
+                            class="btn ${spotlightLiked ? 'btn-oe-liked' : 'btn-oe-like'} py-2 px-3">
+                        <c:choose>
+                            <c:when test="${spotlightLiked}"><i class="bi bi-heart-fill me-1"></i>Unlike</c:when>
+                            <c:otherwise><i class="bi bi-hand-thumbs-up me-1"></i>Like</c:otherwise>
+                        </c:choose>
+                    </button>
                     <a href="${pageContext.request.contextPath}/share?id=${fn:escapeXml(spotlight.id)}"
                        class="btn btn-outline-light rounded-3 px-3 py-2">
                         <i class="bi bi-share me-1"></i>Chia sẻ
@@ -152,12 +162,17 @@
             <c:param name="page" value="${totalPages}"/>
         </c:url>
 
-        <div class="oe-pager d-flex justify-content-center align-items-center gap-2 mt-4 pt-2">
+        <div class="oe-pager d-flex flex-wrap justify-content-center align-items-center gap-2 mt-4 pt-2">
             <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${firstUrl}" title="Trang đầu">|&lt;</a>
             <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${prevUrl}" title="Trang trước">&lt;&lt;</a>
-            <span class="px-3 py-1 bg-white border rounded-3 small fw-semibold text-secondary tabular-nums">
-                ${currentPage} / ${totalPages}
-            </span>
+            <c:forEach begin="1" end="${totalPages}" var="p">
+                <c:url var="pageUrl" value="/home">
+                    <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+                    <c:param name="page" value="${p}"/>
+                </c:url>
+                <a class="btn btn-sm tabular-nums ${p == currentPage ? 'btn-dark text-white border-dark' : ''}"
+                   href="${pageUrl}">${p}</a>
+            </c:forEach>
             <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${nextUrl}" title="Trang sau">&gt;&gt;</a>
             <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${lastUrl}" title="Trang cuối">&gt;|</a>
         </div>

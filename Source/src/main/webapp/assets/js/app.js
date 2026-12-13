@@ -56,14 +56,25 @@ function toggleLike(videoId, btnElement, removeCardOnUnlike) {
             showToast(data.message, 'secondary');
             return;
         }
-        if (data.liked) {
-            btnElement.classList.remove('btn-oe-like');
-            btnElement.classList.add('btn-oe-liked');
-            btnElement.innerHTML = '<i class="bi bi-heart-fill me-1"></i>Unlike';
-        } else {
-            btnElement.classList.remove('btn-oe-liked');
-            btnElement.classList.add('btn-oe-like');
-            btnElement.innerHTML = '<i class="bi bi-hand-thumbs-up me-1"></i>Like';
+        var buttons = document.querySelectorAll('[data-video-id="' + videoId + '"]');
+        if (buttons.length === 0 && btnElement) {
+            buttons = [btnElement];
+        }
+        for (var i = 0; i < buttons.length; i++) {
+            var b = buttons[i];
+            if (data.liked) {
+                b.classList.remove('btn-oe-like');
+                b.classList.add('btn-oe-liked');
+                b.innerHTML = '<i class="bi bi-heart-fill me-1"></i>Unlike';
+            } else {
+                b.classList.remove('btn-oe-liked');
+                b.classList.add('btn-oe-like');
+                b.innerHTML = '<i class="bi bi-hand-thumbs-up me-1"></i>Like';
+            }
+        }
+        var countEl = document.getElementById('detailFavoriteCount');
+        if (countEl && typeof data.favoriteCount !== 'undefined') {
+            countEl.textContent = data.favoriteCount;
         }
         showToast(data.message, 'dark');
     }).catch(function (err) {
@@ -162,7 +173,7 @@ function updatePosterPreview() {
 
     var posterVal = posterInput ? posterInput.value.trim() : '';
     var rawId = idInput.value.trim();
-    var match = rawId.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,20})/);
+    var match = rawId.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,20})/);
     var ytId = match ? match[1] : rawId;
 
     if (posterVal) {

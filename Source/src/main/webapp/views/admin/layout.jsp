@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="${pageContext.request.contextPath}/assets/css/style.css?v=4" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/style.css?v=5" rel="stylesheet">
 </head>
 <body class="oe-admin-body" data-context-path="${pageContext.request.contextPath}">
 
@@ -134,6 +134,6 @@
 <div id="oe-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="${pageContext.request.contextPath}/assets/js/app.js?v=4"></script>
+<script src="${pageContext.request.contextPath}/assets/js/app.js?v=5"></script>
 </body>
 </html>

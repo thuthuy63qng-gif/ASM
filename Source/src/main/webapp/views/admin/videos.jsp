@@ -149,6 +149,22 @@
     </div>
 
     <div class="tab-pane fade ${activeTab == 'list' ? 'show active' : ''}" id="videoListTab">
+        <form action="${pageContext.request.contextPath}/admin/videos" method="get" class="row g-2 align-items-center mb-3">
+            <input type="hidden" name="tab" value="list">
+            <div class="col-sm-7 col-md-5">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="keyword" class="form-control" value="${fn:escapeXml(keyword)}"
+                           placeholder="Tìm theo YouTube ID hoặc tiêu đề...">
+                    <button class="btn btn-dark" type="submit"><i class="bi bi-search me-1"></i>Tìm</button>
+                </div>
+            </div>
+            <c:if test="${not empty keyword}">
+                <div class="col-auto">
+                    <a href="${pageContext.request.contextPath}/admin/videos?tab=list" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </c:if>
+        </form>
+
         <div class="table-responsive">
             <table class="table oe-table align-middle mb-0">
                 <thead>
@@ -157,47 +173,88 @@
                         <th>YouTube Id</th>
                         <th>Video Title</th>
                         <th class="text-center">Views</th>
+                        <th class="text-center">Likes</th>
                         <th class="text-center">Status</th>
                         <th class="text-center">Action</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <c:forEach var="v" items="${videos}">
-                        <tr>
-                            <td style="width: 84px;">
-                                <img src="${fn:escapeXml(v.resolvedPoster)}"
-                                     onerror="this.src='https://img.youtube.com/vi/${fn:escapeXml(v.id)}/hqdefault.jpg'"
-                                     style="width: 72px; height: 42px; object-fit: cover; border-radius: 7px;" alt="Poster">
-                            </td>
-                            <td><code class="text-dark fw-semibold"><c:out value="${v.id}"/></code></td>
-                            <td class="fw-semibold text-dark"><c:out value="${v.title}"/></td>
-                            <td class="text-center text-muted small tabular-nums"><fmt:formatNumber value="${v.views}" pattern="#,###"/></td>
-                            <td class="text-center">
-                                <span class="badge rounded-pill ${v.active ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'}">
-                                    ${v.active ? 'Active' : 'Inactive'}
-                                </span>
-                            </td>
-                            <td class="text-center">
-                                <a href="${pageContext.request.contextPath}/admin/videos?action=edit&amp;id=${fn:escapeXml(v.id)}&amp;page=${currentPage}"
-                                   class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
-                            </td>
-                        </tr>
-                    </c:forEach>
+                    <c:choose>
+                        <c:when test="${empty videos}">
+                            <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy tiểu phẩm nào.</td></tr>
+                        </c:when>
+                        <c:otherwise>
+                            <c:forEach var="v" items="${videos}">
+                                <c:set var="vFavCount" value="${videoFavoriteCounts[v.id] != null ? videoFavoriteCounts[v.id] : 0}"/>
+                                <tr>
+                                    <td style="width: 84px;">
+                                        <img src="${fn:escapeXml(v.resolvedPoster)}"
+                                             onerror="this.src='https://img.youtube.com/vi/${fn:escapeXml(v.id)}/hqdefault.jpg'"
+                                             style="width: 72px; height: 42px; object-fit: cover; border-radius: 7px;" alt="Poster">
+                                    </td>
+                                    <td><code class="text-dark fw-semibold"><c:out value="${v.id}"/></code></td>
+                                    <td class="fw-semibold text-dark"><c:out value="${v.title}"/></td>
+                                    <td class="text-center text-muted small tabular-nums"><fmt:formatNumber value="${v.views}" pattern="#,###"/></td>
+                                    <td class="text-center">
+                                        <a href="${pageContext.request.contextPath}/admin/reports?tab=favorite-users&amp;favVideoId=${fn:escapeXml(v.id)}"
+                                           class="badge text-decoration-none ${vFavCount > 0 ? 'bg-danger-subtle text-danger-emphasis' : 'bg-light text-muted border'} rounded-pill px-3 py-1 tabular-nums"
+                                           title="Xem danh sách người thích">
+                                            <i class="bi bi-heart-fill me-1"></i>${vFavCount}
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill ${v.active ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'}">
+                                            ${v.active ? 'Active' : 'Inactive'}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <a href="${pageContext.request.contextPath}/admin/videos?action=edit&amp;id=${fn:escapeXml(v.id)}&amp;page=${currentPage}"
+                                               class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
+                                            <c:if test="${v.active}">
+                                                <a href="${pageContext.request.contextPath}/detail?id=${fn:escapeXml(v.id)}"
+                                                   class="btn btn-sm btn-outline-secondary rounded-3 px-2" title="Xem trên trang chủ">
+                                                    <i class="bi bi-box-arrow-up-right"></i>
+                                                </a>
+                                            </c:if>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </c:forEach>
+                        </c:otherwise>
+                    </c:choose>
                 </tbody>
             </table>
         </div>
 
+        <c:url var="vFirstUrl" value="/admin/videos">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="1"/>
+        </c:url>
+        <c:url var="vPrevUrl" value="/admin/videos">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="${currentPage - 1}"/>
+        </c:url>
+        <c:url var="vNextUrl" value="/admin/videos">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="${currentPage + 1}"/>
+        </c:url>
+        <c:url var="vLastUrl" value="/admin/videos">
+            <c:param name="tab" value="list"/>
+            <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
+            <c:param name="page" value="${totalPages}"/>
+        </c:url>
+
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-3 pt-3 border-top gap-2">
             <span class="text-muted small tabular-nums">${totalVideos} videos • Trang ${currentPage} / ${totalPages}</span>
             <div class="oe-pager d-flex gap-2">
-                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/videos?tab=list&amp;page=1">|&lt;</a>
-                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/videos?tab=list&amp;page=${currentPage - 1}">&lt;&lt;</a>
-                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/videos?tab=list&amp;page=${currentPage + 1}">&gt;&gt;</a>
-                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}"
-                   href="${pageContext.request.contextPath}/admin/videos?tab=list&amp;page=${totalPages}">&gt;|</a>
+                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${vFirstUrl}">|&lt;</a>
+                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${vPrevUrl}">&lt;&lt;</a>
+                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${vNextUrl}">&gt;&gt;</a>
+                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${vLastUrl}">&gt;|</a>
             </div>
         </div>
     </div>

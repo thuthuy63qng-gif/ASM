@@ -17,7 +17,7 @@ public final class XValidate {
             Pattern.compile("^[A-Za-z0-9_.-]{3,50}$");
 
     private static final Pattern YOUTUBE_URL_PATTERN =
-            Pattern.compile("(?:youtube\\.com/watch\\?v=|youtu\\.be/|youtube\\.com/embed/)([A-Za-z0-9_-]{6,20})");
+            Pattern.compile("(?:youtube\\.com/watch\\?v=|youtu\\.be/|youtube\\.com/embed/|youtube\\.com/shorts/)([A-Za-z0-9_-]{6,20})");
 
     private static final Pattern YOUTUBE_ID_PATTERN =
             Pattern.compile("^[A-Za-z0-9_-]{3,50}$");

@@ -62,6 +62,7 @@ public class AdminUserServlet extends HttpServlet {
 
         if ("update".equals(action)) {
             editMode = true;
+            User currentAdmin = (User) req.getSession().getAttribute("user");
             if (XValidate.isBlank(formUser.getId())) {
                 req.setAttribute("error", "Vui lòng chọn người dùng từ danh sách trước khi cập nhật!");
                 editMode = false;
@@ -71,12 +72,22 @@ public class AdminUserServlet extends HttpServlet {
                 req.setAttribute("error", "Họ và tên không được để trống!");
             } else if (!XValidate.isValidEmail(formUser.getEmail())) {
                 req.setAttribute("error", "Email không đúng định dạng!");
+            } else if (currentAdmin != null && currentAdmin.getId().equals(formUser.getId()) && !formUser.isAdmin()) {
+                formUser.setAdmin(true);
+                req.setAttribute("error", "Không thể tự hạ quyền quản trị của tài khoản đang đăng nhập!");
             } else {
+                User existingUser = userDAO.findById(formUser.getId());
                 User existingByEmail = userDAO.findByEmail(formUser.getEmail());
-                if (existingByEmail != null && !existingByEmail.getId().equals(formUser.getId())) {
+                if (existingUser == null) {
+                    req.setAttribute("error", "Tài khoản không tồn tại hoặc đã bị xóa!");
+                    editMode = false;
+                } else if (existingByEmail != null && !existingByEmail.getId().equals(formUser.getId())) {
                     req.setAttribute("error", "Email này đã thuộc về tài khoản khác!");
                 } else {
                     formUser = userDAO.update(formUser);
+                    if (currentAdmin != null && currentAdmin.getId().equals(formUser.getId())) {
+                        req.getSession().setAttribute("user", formUser);
+                    }
                     req.setAttribute("message", "Cập nhật người dùng '" + formUser.getId() + "' thành công!");
                 }
             }

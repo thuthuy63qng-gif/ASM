@@ -35,7 +35,7 @@ public class ShareServlet extends HttpServlet {
             return;
         }
         Video video = videoDAO.findById(id.trim());
-        if (video == null) {
+        if (video == null || !video.isActive()) {
             resp.sendRedirect(req.getContextPath() + "/home");
             return;
         }
@@ -52,7 +52,7 @@ public class ShareServlet extends HttpServlet {
         String rawEmails = req.getParameter("emails");
 
         Video video = XValidate.isBlank(videoId) ? null : videoDAO.findById(videoId.trim());
-        if (video == null) {
+        if (video == null || !video.isActive()) {
             resp.sendRedirect(req.getContextPath() + "/home");
             return;
         }

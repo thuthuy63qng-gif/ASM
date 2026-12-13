@@ -178,10 +178,18 @@
                                     <td class="fw-semibold text-dark"><c:out value="${f.user.fullname}"/></td>
                                     <td class="text-muted small"><c:out value="${f.user.email}"/></td>
                                     <td>
-                                        <a href="${pageContext.request.contextPath}/detail?id=${fn:escapeXml(f.video.id)}"
-                                           class="text-decoration-none fw-medium text-dark">
-                                            <c:out value="${f.video.title}"/>
-                                        </a>
+                                        <c:choose>
+                                            <c:when test="${f.video.active}">
+                                                <a href="${pageContext.request.contextPath}/detail?id=${fn:escapeXml(f.video.id)}"
+                                                   class="text-decoration-none fw-medium text-dark">
+                                                    <c:out value="${f.video.title}"/>
+                                                </a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="fw-medium text-muted"><c:out value="${f.video.title}"/></span>
+                                                <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Đã ẩn</span>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </td>
                                     <td class="text-center text-muted small tabular-nums">
                                         <fmt:formatDate value="${f.likeDate}" pattern="dd/MM/yyyy"/>

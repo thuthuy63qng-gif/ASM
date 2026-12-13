@@ -79,8 +79,8 @@ public class FavoriteDAO extends AbstractDAO<Favorite, Long> {
             if (existing.isEmpty()) {
                 User user = em.find(User.class, userId);
                 Video video = em.find(Video.class, videoId);
-                if (user == null || video == null) {
-                    throw new IllegalArgumentException("User hoặc Video không tồn tại.");
+                if (user == null || video == null || !video.isActive()) {
+                    throw new IllegalArgumentException("User không tồn tại hoặc tiểu phẩm không khả dụng.");
                 }
                 Favorite fav = new Favorite(user, video, new Date());
                 em.persist(fav);
@@ -148,6 +148,33 @@ public class FavoriteDAO extends AbstractDAO<Favorite, Long> {
         EntityManager em = XJpa.getEntityManager();
         try {
             return em.createQuery("SELECT COUNT(f) FROM Favorite f", Long.class).getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public long countByVideoId(String videoId) {
+        EntityManager em = XJpa.getEntityManager();
+        try {
+            return em.createQuery("SELECT COUNT(f) FROM Favorite f WHERE f.video.id = :vid", Long.class)
+                    .setParameter("vid", videoId)
+                    .getSingleResult();
+        } finally {
+            em.close();
+        }
+    }
+
+    public Map<String, Long> countFavoritesByVideoMap() {
+        EntityManager em = XJpa.getEntityManager();
+        try {
+            List<Object[]> rows = em.createQuery(
+                    "SELECT f.video.id, COUNT(f) FROM Favorite f GROUP BY f.video.id", Object[].class)
+                    .getResultList();
+            Map<String, Long> result = new HashMap<>();
+            for (Object[] row : rows) {
+                result.put((String) row[0], (Long) row[1]);
+            }
+            return result;
         } finally {
             em.close();
         }

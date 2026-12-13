@@ -24,8 +24,9 @@
                             <i class="bi bi-play-circle me-1"></i>Online Entertainment
                         </span>
                         <h4 class="fw-bold mb-1 text-dark"><c:out value="${video.title}"/></h4>
-                        <div class="text-muted small tabular-nums">
-                            <i class="bi bi-eye me-1"></i><fmt:formatNumber value="${video.views}" pattern="#,###"/> lượt xem
+                        <div class="d-flex flex-wrap align-items-center gap-3 text-muted small tabular-nums">
+                            <span><i class="bi bi-eye me-1"></i><fmt:formatNumber value="${video.views}" pattern="#,###"/> lượt xem</span>
+                            <span><i class="bi bi-heart-fill text-danger me-1"></i><span id="detailFavoriteCount">${favoriteCount}</span> lượt thích</span>
                         </div>
                     </div>
                     <div class="d-flex flex-wrap gap-2 flex-shrink-0">

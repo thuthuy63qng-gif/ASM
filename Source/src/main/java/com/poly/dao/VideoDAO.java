@@ -56,10 +56,20 @@ public class VideoDAO extends AbstractDAO<Video, String> {
     }
 
     public List<Video> findByPage(int page, int pageSize) {
+        return findByPage(page, pageSize, null);
+    }
+
+    public List<Video> findByPage(int page, int pageSize, String keyword) {
         EntityManager em = XJpa.getEntityManager();
         try {
-            String jpql = "SELECT v FROM Video v ORDER BY v.views DESC, v.id ASC";
+            boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+            String jpql = hasKeyword
+                    ? "SELECT v FROM Video v WHERE LOWER(v.id) LIKE LOWER(:kw) OR LOWER(v.title) LIKE LOWER(:kw) ORDER BY v.views DESC, v.id ASC"
+                    : "SELECT v FROM Video v ORDER BY v.views DESC, v.id ASC";
             TypedQuery<Video> query = em.createQuery(jpql, Video.class);
+            if (hasKeyword) {
+                query.setParameter("kw", "%" + keyword.trim() + "%");
+            }
             query.setFirstResult((page - 1) * pageSize);
             query.setMaxResults(pageSize);
             return query.getResultList();
@@ -69,9 +79,21 @@ public class VideoDAO extends AbstractDAO<Video, String> {
     }
 
     public long countAll() {
+        return countAll(null);
+    }
+
+    public long countAll(String keyword) {
         EntityManager em = XJpa.getEntityManager();
         try {
-            return em.createQuery("SELECT COUNT(v) FROM Video v", Long.class).getSingleResult();
+            boolean hasKeyword = keyword != null && !keyword.trim().isEmpty();
+            String jpql = hasKeyword
+                    ? "SELECT COUNT(v) FROM Video v WHERE LOWER(v.id) LIKE LOWER(:kw) OR LOWER(v.title) LIKE LOWER(:kw)"
+                    : "SELECT COUNT(v) FROM Video v";
+            TypedQuery<Long> query = em.createQuery(jpql, Long.class);
+            if (hasKeyword) {
+                query.setParameter("kw", "%" + keyword.trim() + "%");
+            }
+            return query.getSingleResult();
         } finally {
             em.close();
         }

@@ -57,10 +57,12 @@ public class DetailServlet extends HttpServlet {
 
         User currentUser = (User) req.getSession().getAttribute("user");
         boolean isLiked = currentUser != null && favoriteDAO.findByUserAndVideo(currentUser.getId(), id) != null;
+        long favoriteCount = favoriteDAO.countByVideoId(id);
 
         req.setAttribute("video", video);
         req.setAttribute("watchedVideos", watchedVideos);
         req.setAttribute("isLiked", isLiked);
+        req.setAttribute("favoriteCount", favoriteCount);
         req.setAttribute("pageTitle", video.getTitle() + " - Online Entertainment");
         req.setAttribute("pageView", "/views/user/detail.jsp");
         req.getRequestDispatcher("/views/layout.jsp").forward(req, resp);

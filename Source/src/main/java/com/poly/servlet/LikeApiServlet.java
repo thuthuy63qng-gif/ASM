@@ -39,10 +39,13 @@ public class LikeApiServlet extends HttpServlet {
         }
 
         try {
-            boolean liked = favoriteDAO.toggleLike(currentUser.getId(), videoId.trim());
+            String trimmedId = videoId.trim();
+            boolean liked = favoriteDAO.toggleLike(currentUser.getId(), trimmedId);
+            long favoriteCount = favoriteDAO.countByVideoId(trimmedId);
             result.put("success", true);
             result.put("liked", liked);
-            result.put("videoId", videoId.trim());
+            result.put("videoId", trimmedId);
+            result.put("favoriteCount", favoriteCount);
             result.put("message", liked ? "Đã thêm vào danh sách yêu thích!" : "Đã bỏ khỏi danh sách yêu thích!");
             mapper.writeValue(resp.getWriter(), result);
         } catch (Exception e) {

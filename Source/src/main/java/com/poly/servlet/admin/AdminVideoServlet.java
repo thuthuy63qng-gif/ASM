@@ -1,5 +1,6 @@
 package com.poly.servlet.admin;
 
+import com.poly.dao.FavoriteDAO;
 import com.poly.dao.VideoDAO;
 import com.poly.entity.Video;
 import com.poly.util.XValidate;
@@ -10,9 +11,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Trang quản lý Video dành cho Admin (CRUD + phân trang 10 tiểu phẩm/trang).
+ * Trang quản lý Video dành cho Admin (CRUD + tìm kiếm + phân trang 10 tiểu phẩm/trang).
  */
 @WebServlet("/admin/videos")
 public class AdminVideoServlet extends HttpServlet {
@@ -20,6 +22,7 @@ public class AdminVideoServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final int PAGE_SIZE = 10;
     private final VideoDAO videoDAO = new VideoDAO();
+    private final FavoriteDAO favoriteDAO = new FavoriteDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -39,7 +42,7 @@ public class AdminVideoServlet extends HttpServlet {
                 editMode = true;
                 activeTab = "edition";
             }
-        } else if (req.getParameter("page") != null) {
+        } else if (req.getParameter("page") != null || req.getParameter("keyword") != null) {
             activeTab = "list";
         }
 
@@ -149,7 +152,8 @@ public class AdminVideoServlet extends HttpServlet {
     private void loadListAndForward(HttpServletRequest req, HttpServletResponse resp,
                                     Video formVideo, boolean editMode, String activeTab)
             throws ServletException, IOException {
-        long totalVideos = videoDAO.countAll();
+        String keyword = req.getParameter("keyword");
+        long totalVideos = videoDAO.countAll(keyword);
         int totalPages = Math.max(1, (int) Math.ceil((double) totalVideos / PAGE_SIZE));
 
         int page = 1;
@@ -160,13 +164,16 @@ public class AdminVideoServlet extends HttpServlet {
         }
         page = Math.max(1, Math.min(page, totalPages));
 
-        List<Video> videos = videoDAO.findByPage(page, PAGE_SIZE);
+        List<Video> videos = videoDAO.findByPage(page, PAGE_SIZE, keyword);
+        Map<String, Long> videoFavoriteCounts = favoriteDAO.countFavoritesByVideoMap();
 
         req.setAttribute("activeMenu", "videos");
         req.setAttribute("formVideo", formVideo);
         req.setAttribute("editMode", editMode);
         req.setAttribute("activeTab", activeTab);
         req.setAttribute("videos", videos);
+        req.setAttribute("videoFavoriteCounts", videoFavoriteCounts);
+        req.setAttribute("keyword", keyword != null ? keyword.trim() : "");
         req.setAttribute("currentPage", page);
         req.setAttribute("totalPages", totalPages);
         req.setAttribute("totalVideos", totalVideos);
