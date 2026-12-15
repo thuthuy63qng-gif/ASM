@@ -178,12 +178,10 @@ public class AccountServlet extends HttpServlet {
                 + "</div>";
         XMail.send(newUser.getEmail(), subject, body);
 
-        req.setAttribute("message", "Đăng ký thành công! Email chào mừng đã được gửi tới " + newUser.getEmail() + ".");
-        req.setAttribute("registeredUsername", newUser.getId());
-        req.setAttribute("id", "");
-        req.setAttribute("fullname", "");
-        req.setAttribute("email", "");
-        forward(req, resp, "Đăng ký tài khoản", "/views/user/register.jsp");
+        req.getSession().setAttribute("user", newUser);
+        req.getSession().setAttribute("flashMessage",
+                "Đăng ký thành công! Chào mừng " + newUser.getFullname() + " đến với Online Entertainment.");
+        resp.sendRedirect(req.getContextPath() + "/home");
     }
 
     private void handleForgotPassword(HttpServletRequest req, HttpServletResponse resp)

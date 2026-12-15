@@ -3,14 +3,14 @@
 <%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
 
 <div class="row justify-content-center py-4">
-    <div class="col-md-7 col-lg-5">
+    <div class="col-md-8 col-lg-5">
         <div class="oe-auth-card">
             <div class="p-4 p-md-5">
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <span class="oe-auth-icon"><i class="bi bi-key"></i></span>
+                    <span class="oe-auth-icon"><i class="bi bi-key-fill"></i></span>
                     <div>
-                        <h4 class="fw-bold mb-0">Quên mật khẩu</h4>
-                        <p class="text-muted small mb-0">Nhập tên đăng nhập và email đã đăng ký để nhận lại mật khẩu.</p>
+                        <h4 class="fw-bold mb-0 oe-text-ink">Quên mật khẩu</h4>
+                        <p class="oe-text-muted small mb-0">Nhập Username và Email đã đăng ký để nhận lại mật khẩu.</p>
                     </div>
                 </div>
 
@@ -23,15 +23,15 @@
 
                 <form action="${pageContext.request.contextPath}/forgot-password" method="post">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small text-secondary">Tên đăng nhập</label>
-                        <input type="text" name="id" class="form-control" required="required" value="${fn:escapeXml(id)}" placeholder="Nhập username">
+                        <label class="form-label fw-semibold small oe-text-secondary">Username</label>
+                        <input type="text" name="id" class="form-control" required="required" value="${fn:escapeXml(id)}" placeholder="Nhập tên đăng nhập">
                     </div>
                     <div class="mb-4">
-                        <label class="form-label fw-semibold small text-secondary">Email đã đăng ký</label>
+                        <label class="form-label fw-semibold small oe-text-secondary">Email đã đăng ký</label>
                         <input type="email" name="email" class="form-control" required="required" value="${fn:escapeXml(email)}" placeholder="example@gmail.com">
                     </div>
-                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                        <a href="${pageContext.request.contextPath}/login" class="small text-secondary text-decoration-none fw-semibold">
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="${pageContext.request.contextPath}/login" class="small oe-text-muted text-decoration-none fw-semibold">
                             <i class="bi bi-arrow-left me-1"></i>Quay lại đăng nhập
                         </a>
                         <button type="submit" class="btn btn-oe-primary">

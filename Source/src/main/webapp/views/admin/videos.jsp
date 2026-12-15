@@ -5,11 +5,11 @@
 
 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
     <div>
-        <h4 class="fw-bold mb-1">Quản lý Tiểu phẩm</h4>
-        <p class="text-muted small mb-0">Thêm mới, chỉnh sửa thông tin và quản lý trạng thái hiển thị video.</p>
+        <h4 class="fw-bold mb-1 oe-text-ink">Quản lý Tiểu phẩm</h4>
+        <p class="oe-text-muted small mb-0">Thêm mới, chỉnh sửa thông tin, xem thử video và quản lý trạng thái hiển thị.</p>
     </div>
-    <span class="badge bg-white text-dark border px-3 py-2 fw-semibold tabular-nums">
-        Tổng: ${totalVideos} videos
+    <span class="oe-pill-stat tabular-nums align-self-start align-self-sm-auto">
+        <i class="bi bi-film me-1 text-danger"></i>Tổng: ${totalVideos} videos
     </span>
 </div>
 
@@ -49,13 +49,20 @@
             <input type="hidden" name="keyword" value="${fn:escapeXml(keyword)}">
             <div class="row g-4">
                 <div class="col-md-5">
-                    <div class="border rounded-3 p-2 bg-light text-center">
+                    <div class="oe-desc-box p-2 text-center position-relative overflow-hidden">
                         <img id="posterPreviewImg"
-                             src="${not empty formVideo.id ? fn:escapeXml(formVideo.resolvedPoster) : 'https://placehold.co/640x360/f3f4f6/6b7280?text=POSTER+PREVIEW'}"
-                             class="img-fluid rounded" style="max-height: 230px; width: 100%; object-fit: cover;" alt="Poster">
+                             src="${not empty formVideo.id ? fn:escapeXml(formVideo.resolvedPoster) : 'https://placehold.co/640x360/0f172a/94a3b8?text=POSTER+PREVIEW'}"
+                             class="img-fluid rounded-3" style="aspect-ratio: 16 / 9; width: 100%; object-fit: cover;" alt="Poster">
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="oe-text-muted small">Xem trước Poster 16:9</span>
+                        <button type="button" id="previewVideoBtn" onclick="openVideoPreviewModal()"
+                                class="btn btn-sm btn-oe-soft px-3">
+                            <i class="bi bi-play-circle me-1 text-danger"></i>Xem thử Video
+                        </button>
                     </div>
                     <div class="mt-3">
-                        <label class="form-label fw-semibold small text-secondary">Poster URL (tùy chọn)</label>
+                        <label class="form-label fw-semibold small oe-text-secondary">Poster URL (tùy chọn)</label>
                         <input type="text" id="videoPosterInput" name="poster" class="form-control"
                                value="${fn:escapeXml(formVideo.poster)}"
                                oninput="updatePosterPreview()"
@@ -65,10 +72,10 @@
 
                 <div class="col-md-7">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small text-secondary">YouTube ID</label>
+                        <label class="form-label fw-semibold small oe-text-secondary">YouTube ID</label>
                         <c:choose>
                             <c:when test="${editMode}">
-                                <input type="text" id="videoIdInput" name="id" class="form-control bg-light"
+                                <input type="text" id="videoIdInput" name="id" class="form-control"
                                        readonly="readonly" required="required"
                                        value="${fn:escapeXml(formVideo.id)}"
                                        oninput="updatePosterPreview()"
@@ -84,48 +91,40 @@
                         </c:choose>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small text-secondary">Tiêu đề tiểu phẩm</label>
+                        <label class="form-label fw-semibold small oe-text-secondary">Video Title</label>
                         <input type="text" name="title" class="form-control" required="required"
-                               value="${fn:escapeXml(formVideo.title)}" placeholder="Nhập tiêu đề">
+                               value="${fn:escapeXml(formVideo.title)}" placeholder="Nhập tiêu đề tiểu phẩm">
                     </div>
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small text-secondary">Lượt xem</label>
-                            <input type="number" name="views" min="0" class="form-control" required="required"
+                            <label class="form-label fw-semibold small oe-text-secondary">Views Count</label>
+                            <input type="number" name="views" min="0" class="form-control tabular-nums" required="required"
                                    value="${formVideo.views}">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label fw-semibold small text-secondary d-block">Trạng thái</label>
-                            <div class="pt-2">
-                                <div class="form-check form-check-inline">
-                                    <c:choose>
-                                        <c:when test="${formVideo.active}">
-                                            <input class="form-check-input" type="radio" name="active" id="activeTrue" value="true" checked="checked">
-                                        </c:when>
-                                        <c:otherwise>
-                                            <input class="form-check-input" type="radio" name="active" id="activeTrue" value="true">
-                                        </c:otherwise>
-                                    </c:choose>
-                                    <label class="form-check-label small fw-semibold" for="activeTrue">Active</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <c:choose>
-                                        <c:when test="${!formVideo.active}">
-                                            <input class="form-check-input" type="radio" name="active" id="activeFalse" value="false" checked="checked">
-                                        </c:when>
-                                        <c:otherwise>
-                                            <input class="form-check-input" type="radio" name="active" id="activeFalse" value="false">
-                                        </c:otherwise>
-                                    </c:choose>
-                                    <label class="form-check-label small fw-semibold text-muted" for="activeFalse">Inactive</label>
-                                </div>
+                            <label class="form-label fw-semibold small oe-text-secondary d-block">Status</label>
+                            <div class="oe-segmented-group">
+                                <c:choose>
+                                    <c:when test="${formVideo.active}">
+                                        <input type="radio" class="btn-check" name="active" id="activeTrue" value="true" checked="checked">
+                                        <label class="btn btn-seg-active" for="activeTrue"><i class="bi bi-check-circle me-1"></i>Active</label>
+                                        <input type="radio" class="btn-check" name="active" id="activeFalse" value="false">
+                                        <label class="btn btn-seg-inactive" for="activeFalse"><i class="bi bi-eye-slash me-1"></i>Inactive</label>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <input type="radio" class="btn-check" name="active" id="activeTrue" value="true">
+                                        <label class="btn btn-seg-active" for="activeTrue"><i class="bi bi-check-circle me-1"></i>Active</label>
+                                        <input type="radio" class="btn-check" name="active" id="activeFalse" value="false" checked="checked">
+                                        <label class="btn btn-seg-inactive" for="activeFalse"><i class="bi bi-eye-slash me-1"></i>Inactive</label>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="col-12">
-                    <label class="form-label fw-semibold small text-secondary">Mô tả</label>
+                    <label class="form-label fw-semibold small oe-text-secondary">Description</label>
                     <textarea name="description" rows="3" class="form-control"
                               placeholder="Mô tả nội dung tiểu phẩm..."><c:out value="${formVideo.description}"/></textarea>
                 </div>
@@ -135,37 +134,44 @@
                 <c:choose>
                     <c:when test="${editMode}">
                         <button type="submit" name="action" value="create" class="btn btn-outline-success btn-sm px-3 py-2" disabled="disabled">Create</button>
-                        <button type="submit" name="action" value="update" class="btn btn-dark btn-sm px-4 py-2">Update</button>
-                        <button type="submit" name="action" value="delete" class="btn btn-outline-danger btn-sm px-3 py-2"
-                                onclick="return confirm('Bạn chắc chắn muốn xóa tiểu phẩm này?');">Delete</button>
+                        <button type="submit" name="action" value="update" class="btn btn-oe-primary btn-sm px-4 py-2">Update</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm px-3 py-2"
+                                onclick="return openConfirmDeleteModal(this, 'tiểu phẩm &quot;${fn:escapeXml(formVideo.title)}&quot;');">Delete</button>
                     </c:when>
                     <c:otherwise>
-                        <button type="submit" name="action" value="create" class="btn btn-dark btn-sm px-4 py-2">Create</button>
-                        <button type="submit" name="action" value="update" class="btn btn-outline-secondary btn-sm px-3 py-2" disabled="disabled">Update</button>
-                        <button type="submit" name="action" value="delete" class="btn btn-outline-danger btn-sm px-3 py-2" disabled="disabled">Delete</button>
+                        <button type="submit" name="action" value="create" class="btn btn-oe-primary btn-sm px-4 py-2">Create</button>
+                        <button type="submit" name="action" value="update" class="btn btn-oe-soft btn-sm px-3 py-2" disabled="disabled">Update</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm px-3 py-2" disabled="disabled">Delete</button>
                     </c:otherwise>
                 </c:choose>
-                <button type="submit" name="action" value="reset" formnovalidate="formnovalidate" class="btn btn-outline-secondary btn-sm px-3 py-2">Reset</button>
+                <button type="submit" name="action" value="reset" formnovalidate="formnovalidate" class="btn btn-oe-soft btn-sm px-3 py-2">Reset</button>
             </div>
         </form>
     </div>
 
     <div class="tab-pane fade ${activeTab == 'list' ? 'show active' : ''}" id="videoListTab">
-        <form action="${pageContext.request.contextPath}/admin/videos" method="get" class="row g-2 align-items-center mb-3">
-            <input type="hidden" name="tab" value="list">
-            <div class="col-sm-7 col-md-5">
-                <div class="input-group input-group-sm">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+            <form action="${pageContext.request.contextPath}/admin/videos" method="get" class="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+                <input type="hidden" name="tab" value="list">
+                <div class="oe-search-wrap" style="max-width: 340px;">
+                    <i class="bi bi-search oe-search-icon"></i>
                     <input type="text" name="keyword" class="form-control" value="${fn:escapeXml(keyword)}"
                            placeholder="Tìm theo YouTube ID hoặc tiêu đề...">
-                    <button class="btn btn-dark" type="submit"><i class="bi bi-search me-1"></i>Tìm</button>
+                    <button class="oe-search-submit" type="submit" title="Tìm kiếm">
+                        <i class="bi bi-arrow-right-short fs-5"></i>
+                    </button>
                 </div>
+                <c:if test="${not empty keyword}">
+                    <a href="${pageContext.request.contextPath}/admin/videos?tab=list" class="btn btn-sm btn-oe-soft px-3">Xóa lọc</a>
+                </c:if>
+            </form>
+
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-oe-soft active" onclick="filterAdminRows(this, 'status', 'all', 'adminVideoTableBody')">All</button>
+                <button type="button" class="btn btn-oe-soft" onclick="filterAdminRows(this, 'status', 'active', 'adminVideoTableBody')">Active</button>
+                <button type="button" class="btn btn-oe-soft" onclick="filterAdminRows(this, 'status', 'inactive', 'adminVideoTableBody')">Inactive</button>
             </div>
-            <c:if test="${not empty keyword}">
-                <div class="col-auto">
-                    <a href="${pageContext.request.contextPath}/admin/videos?tab=list" class="btn btn-sm btn-outline-secondary">Xóa lọc</a>
-                </div>
-            </c:if>
-        </form>
+        </div>
 
         <div class="table-responsive">
             <table class="table oe-table align-middle mb-0">
@@ -180,26 +186,26 @@
                         <th class="text-center">Action</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="adminVideoTableBody">
                     <c:choose>
                         <c:when test="${empty videos}">
-                            <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy tiểu phẩm nào.</td></tr>
+                            <tr><td colspan="7" class="text-center oe-text-muted py-4">Không tìm thấy tiểu phẩm nào.</td></tr>
                         </c:when>
                         <c:otherwise>
                             <c:forEach var="v" items="${videos}">
                                 <c:set var="vFavCount" value="${videoFavoriteCounts[v.id] != null ? videoFavoriteCounts[v.id] : 0}"/>
-                                <tr>
-                                    <td style="width: 84px;">
+                                <tr data-status="${v.active ? 'active' : 'inactive'}">
+                                    <td style="width: 88px;">
                                         <img src="${fn:escapeXml(v.resolvedPoster)}"
                                              onerror="this.src='https://img.youtube.com/vi/${fn:escapeXml(v.id)}/hqdefault.jpg'"
-                                             style="width: 72px; height: 42px; object-fit: cover; border-radius: 7px;" alt="Poster">
+                                             style="width: 76px; height: 44px; object-fit: cover; border-radius: 8px;" alt="Poster">
                                     </td>
-                                    <td><code class="text-dark fw-semibold"><c:out value="${v.id}"/></code></td>
-                                    <td class="fw-semibold text-dark"><c:out value="${v.title}"/></td>
-                                    <td class="text-center text-muted small tabular-nums"><fmt:formatNumber value="${v.views}" pattern="#,###"/></td>
+                                    <td><code class="oe-text-secondary fw-semibold"><c:out value="${v.id}"/></code></td>
+                                    <td class="fw-semibold oe-text-ink"><c:out value="${v.title}"/></td>
+                                    <td class="text-center oe-text-muted small tabular-nums"><fmt:formatNumber value="${v.views}" pattern="#,###"/></td>
                                     <td class="text-center">
                                         <a href="${pageContext.request.contextPath}/admin/reports?tab=favorite-users&amp;favVideoId=${fn:escapeXml(v.id)}"
-                                           class="badge text-decoration-none ${vFavCount > 0 ? 'bg-danger-subtle text-danger-emphasis' : 'bg-light text-muted border'} rounded-pill px-3 py-1 tabular-nums"
+                                           class="badge text-decoration-none ${vFavCount > 0 ? 'bg-danger-subtle text-danger-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'} rounded-pill px-3 py-1 tabular-nums"
                                            title="Xem danh sách người thích">
                                             <i class="bi bi-heart-fill me-1"></i>${vFavCount}
                                         </a>
@@ -217,11 +223,10 @@
                                             <c:if test="${not empty keyword}"><c:param name="keyword" value="${keyword}"/></c:if>
                                         </c:url>
                                         <div class="d-inline-flex gap-1">
-                                            <a href="${vEditUrl}"
-                                               class="btn btn-sm btn-outline-dark rounded-3 px-3">Edit</a>
+                                            <a href="${vEditUrl}" class="btn btn-sm btn-oe-soft px-3">Edit</a>
                                             <c:if test="${v.active}">
                                                 <a href="${pageContext.request.contextPath}/detail?id=${fn:escapeXml(v.id)}"
-                                                   class="btn btn-sm btn-outline-secondary rounded-3 px-2" title="Xem trên trang chủ">
+                                                   class="btn btn-sm btn-oe-soft px-2" title="Xem trên trang người dùng">
                                                     <i class="bi bi-box-arrow-up-right"></i>
                                                 </a>
                                             </c:if>
@@ -257,12 +262,29 @@
         </c:url>
 
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-3 pt-3 border-top gap-2">
-            <span class="text-muted small tabular-nums">${totalVideos} videos • Trang ${currentPage} / ${totalPages}</span>
+            <span class="oe-text-muted small tabular-nums">${totalVideos} videos • Trang ${currentPage} / ${totalPages}</span>
             <div class="oe-pager d-flex gap-2">
-                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${vFirstUrl}">|&lt;</a>
-                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${vPrevUrl}">&lt;&lt;</a>
-                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${vNextUrl}">&gt;&gt;</a>
-                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${vLastUrl}">&gt;|</a>
+                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${vFirstUrl}" title="Trang đầu"><i class="bi bi-chevron-double-left"></i></a>
+                <a class="btn btn-sm ${currentPage <= 1 ? 'disabled' : ''}" href="${vPrevUrl}" title="Trang trước"><i class="bi bi-chevron-left"></i></a>
+                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${vNextUrl}" title="Trang sau"><i class="bi bi-chevron-right"></i></a>
+                <a class="btn btn-sm ${currentPage >= totalPages ? 'disabled' : ''}" href="${vLastUrl}" title="Trang cuối"><i class="bi bi-chevron-double-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Embed Preview Modal -->
+<div class="modal fade oe-modal" id="oeVideoPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title fw-bold"><i class="bi bi-play-btn-fill text-danger me-2"></i>Xem thử Video YouTube</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="ratio ratio-16x9 bg-black">
+                    <iframe id="oePreviewIframe" class="oe-yt-iframe" src="" title="Preview Video"></iframe>
+                </div>
             </div>
         </div>
     </div>

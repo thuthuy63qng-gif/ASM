@@ -9,6 +9,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -45,7 +46,13 @@ public class HomeServlet extends HttpServlet {
 
         List<Video> videos = videoDAO.findActiveByViewsDesc(page, PAGE_SIZE, keyword);
 
-        User currentUser = (User) req.getSession().getAttribute("user");
+        HttpSession session = req.getSession();
+        User currentUser = (User) session.getAttribute("user");
+        Object flashMessage = session.getAttribute("flashMessage");
+        if (flashMessage != null) {
+            req.setAttribute("message", flashMessage);
+            session.removeAttribute("flashMessage");
+        }
         Set<String> likedIds = currentUser != null
                 ? favoriteDAO.findFavoriteVideoIdsByUser(currentUser.getId())
                 : Collections.emptySet();

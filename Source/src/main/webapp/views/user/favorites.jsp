@@ -5,14 +5,14 @@
 
 <div class="oe-page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
     <div>
-        <h4 class="fw-bold mb-1"><i class="bi bi-heart-fill text-danger me-2"></i>Tiểu phẩm yêu thích</h4>
-        <p class="text-muted small mb-0">Các tiểu phẩm bạn đã đánh dấu yêu thích để xem lại nhanh.</p>
+        <h4 class="fw-bold mb-1 oe-text-ink"><i class="bi bi-heart-fill text-danger me-2"></i>Tiểu phẩm yêu thích</h4>
+        <p class="oe-text-muted small mb-0">Các tiểu phẩm bạn đã đánh dấu yêu thích để xem lại nhanh.</p>
     </div>
     <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-light text-dark border px-3 py-2 fw-semibold tabular-nums">
+        <span class="oe-pill-stat tabular-nums">
             ${fn:length(favorites)} tiểu phẩm
         </span>
-        <a href="${pageContext.request.contextPath}/home" class="btn btn-sm btn-outline-secondary rounded-3">
+        <a href="${pageContext.request.contextPath}/home" class="btn btn-sm btn-oe-soft px-3">
             <i class="bi bi-arrow-left me-1"></i>Về trang chủ
         </a>
     </div>
@@ -20,10 +20,10 @@
 
 <c:choose>
     <c:when test="${empty favorites}">
-        <div class="text-center py-5 bg-white rounded-4 border shadow-sm">
+        <div class="oe-empty-card text-center py-5 px-3">
             <div class="oe-auth-icon mx-auto mb-3"><i class="bi bi-heart"></i></div>
-            <h6 class="fw-bold">Danh sách yêu thích đang trống</h6>
-            <p class="text-muted small mb-3">Hãy bấm Like ở tiểu phẩm bạn thích trên trang chủ để lưu tại đây.</p>
+            <h6 class="fw-bold oe-text-ink">Danh sách yêu thích đang trống</h6>
+            <p class="oe-text-muted small mb-3">Hãy bấm Like ở tiểu phẩm bạn thích trên trang chủ để lưu tại đây.</p>
             <a href="${pageContext.request.contextPath}/home" class="btn btn-oe-primary btn-sm">Khám phá tiểu phẩm</a>
         </div>
     </c:when>
@@ -40,7 +40,7 @@
                                 <i class="bi bi-play-fill"></i>
                             </span>
                             <span class="views-badge tabular-nums">
-                                <i class="bi bi-calendar-heart me-1"></i><fmt:formatDate value="${fav.likeDate}" pattern="dd/MM/yyyy"/>
+                                <i class="bi bi-calendar-heart me-1 text-danger"></i><fmt:formatDate value="${fav.likeDate}" pattern="dd/MM/yyyy"/>
                             </span>
                         </a>
                         <div class="p-3 flex-grow-1">
@@ -52,7 +52,7 @@
                             </p>
                         </div>
                         <div class="video-card-footer px-3 py-2 d-flex justify-content-between align-items-center">
-                            <span class="text-muted small tabular-nums">
+                            <span class="oe-text-muted small tabular-nums">
                                 <i class="bi bi-eye me-1"></i><fmt:formatNumber value="${fav.video.views}" pattern="#,###"/>
                             </span>
                             <div class="d-flex gap-2">
